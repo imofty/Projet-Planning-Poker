@@ -8,6 +8,10 @@ from .partie import RegleValidation
 
 @dataclass(frozen=True)
 class ResultatVote:
+    """
+    @brief represente le resultat d'une evaluation de vote.
+    contient l'état de validation, l'estimation retenue et le message qui explique le resultat.
+    """
     valide: bool
     estimation: int | None
     raison: str
@@ -18,7 +22,20 @@ def evaluer_vote(
     numero_tour: int,
     votes: Sequence[int],
 ) -> ResultatVote:
-    """Évalue les votes selon la règle choisie."""
+    """
+    @brief Évalue les votes selon la règle choisie.
+
+    Au premier tour, la règle d'unanimité est appliquée. Elle est obligatoire quelque soit la règle choisie.
+    a partir du deuxième tour, la majorité absolue est appliquée pour permettre de valider une estimation obtenue par plus de la moitié des participants.
+
+    @param regle la regle de validation choisie.
+    @param numero_tour numéro de tour de vote.
+    @param votes liste de estimations proposées par les participants.
+
+    @return Un ResultatVote indiquant si le vote est validé, l'estimation retenue et la raison du résultat.
+    @throws ValueError si les votes sont vides ou si la règle de validation est inconnue.
+    @see RegleValidation
+    """
 
     if not votes:
         raise ValueError("La liste des votes ne peut pas être vide.")
