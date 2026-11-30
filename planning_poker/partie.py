@@ -11,6 +11,10 @@ class RegleValidation(str, Enum):
 
 @dataclass(frozen=True)
 class ConfigurationPartie:
+    """
+    @brief stocke la configuration d'une partie.
+    contient les pseudos des joueurs et la règle de validation choisie.
+    """
     pseudos: tuple[str, ...]
     regle: RegleValidation
 
@@ -41,6 +45,10 @@ class Backlog:
 
 @dataclass(frozen=True)
 class Partie:
+    """
+    @brief represente une session de planning poker.
+    Regroupe la configuration de la partie et le backlog à estimer.
+    """
     configuration: ConfigurationPartie
     backlog: Backlog
 

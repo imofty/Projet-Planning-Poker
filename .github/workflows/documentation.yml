@@ -1,0 +1,29 @@
+name: Documentation
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  generate-docs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout du dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen
+
+      - name: Générer la documentation
+        run: doxygen Doxyfile
+
+      - name: Publier l'artifact de documentation
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-doxygen
+          path: docs/html/
