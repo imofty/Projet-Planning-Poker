@@ -1,0 +1,31 @@
+{
+  "format": "planning-poker-resultats",
+  "version": 1,
+  "date_export": "2026-12-20T21:00:00",
+  "projet": "Bibliothèque en ligne",
+  "regle": "strict",
+  "joueurs": [
+    "A",
+    "B"
+  ],
+  "fonctionnalites": [
+    {
+      "id": "F1",
+      "titre": "Rechercher un livre par titre",
+      "estimation": 5,
+      "carte": "5"
+    },
+    {
+      "id": "F2",
+      "titre": "Emprunter un livre disponible",
+      "estimation": 3,
+      "carte": "3"
+    },
+    {
+      "id": "F3",
+      "titre": "Recevoir un rappel avant la date de retour",
+      "estimation": 0.5,
+      "carte": "1/2"
+    }
+  ]
+}

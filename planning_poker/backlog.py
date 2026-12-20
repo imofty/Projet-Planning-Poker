@@ -16,13 +16,37 @@ def _texte_non_vide(valeur: object, champ: str) -> str:
     return valeur.strip()
 
 
-def charger_backlog(chemin: str | Path) -> Backlog:
+def lire_json(chemin: str | Path) -> object:
+    """
+    @brief Lit un fichier JSON encodé en UTF-8, avec ou sans BOM.
+    @param chemin chemin du fichier.
+    @return le contenu décodé.
+    @throws ErreurBacklog si le fichier est absent, illisible ou n'est pas un JSON valide.
+    """
     try:
         with Path(chemin).open(encoding="utf-8-sig") as fichier:
-            contenu = json.load(fichier)
+            return json.load(fichier)
     except (OSError, ValueError) as erreur:
-        raise ErreurBacklog(f"Impossible de charger le backlog : {erreur}") from erreur
+        raise ErreurBacklog(f"Impossible de charger le fichier : {erreur}") from erreur
 
+
+def charger_backlog(chemin: str | Path) -> Backlog:
+    """
+    @brief Charge et vérifie un backlog JSON au format décrit dans le README.
+    @param chemin chemin du fichier.
+    @return le backlog, dans l'ordre du fichier.
+    @throws ErreurBacklog si le fichier ne peut pas être utilisé.
+    """
+    return backlog_depuis_donnees(lire_json(chemin))
+
+
+def backlog_depuis_donnees(contenu: object) -> Backlog:
+    """
+    @brief Construit un backlog à partir d'un contenu JSON déjà décodé.
+    @param contenu objet contenant les champs projet et fonctionnalites.
+    @return le backlog vérifié.
+    @throws ErreurBacklog si la structure ou les champs sont invalides.
+    """
     if not isinstance(contenu, dict):
         raise ErreurBacklog("Le backlog doit être un objet JSON.")
     projet = _texte_non_vide(contenu.get("projet"), "projet")
