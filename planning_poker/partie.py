@@ -1,6 +1,6 @@
 """Données et validation d'une partie, indépendantes de la console."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 
 
@@ -43,15 +43,51 @@ class Backlog:
     fonctionnalites: tuple[Fonctionnalite, ...]
 
 
-@dataclass(frozen=True)
+@dataclass
 class Partie:
     """
-    @brief represente une session de planning poker.
-    Regroupe la configuration de la partie et le backlog à estimer.
+    @brief Représente une session de planning poker.
+    Regroupe la configuration, le backlog à estimer et les estimations déjà validées,
+    indexées par identifiant de fonctionnalité.
     """
     configuration: ConfigurationPartie
     backlog: Backlog
+    estimations: dict[str, int | float] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        identifiants = {f.identifiant for f in self.backlog.fonctionnalites}
+        inconnus = set(self.estimations) - identifiants
+        if inconnus:
+            raise ValueError(
+                "Estimations pour des fonctionnalités absentes du backlog : "
+                + ", ".join(sorted(inconnus))
+            )
 
     @property
-    def fonctionnalite_courante(self) -> Fonctionnalite:
-        return self.backlog.fonctionnalites[0]
+    def fonctionnalite_courante(self) -> Fonctionnalite | None:
+        """
+        @brief Première fonctionnalité du backlog qui n'a pas encore d'estimation.
+        @return la fonctionnalité à estimer, ou None si toutes sont estimées.
+        """
+        for fonctionnalite in self.backlog.fonctionnalites:
+            if fonctionnalite.identifiant not in self.estimations:
+                return fonctionnalite
+        return None
+
+    @property
+    def est_terminee(self) -> bool:
+        """@brief Indique si toutes les fonctionnalités ont une estimation validée."""
+        return self.fonctionnalite_courante is None
+
+    def valider_estimation(self, identifiant: str, estimation: int | float) -> None:
+        """
+        @brief Enregistre l'estimation validée d'une fonctionnalité.
+        @param identifiant identifiant de la fonctionnalité estimée.
+        @param estimation valeur retenue par le moteur de règles.
+        @throws ValueError si la fonctionnalité n'existe pas ou est déjà estimée.
+        """
+        if identifiant not in {f.identifiant for f in self.backlog.fonctionnalites}:
+            raise ValueError(f"Fonctionnalité inconnue : {identifiant}")
+        if identifiant in self.estimations:
+            raise ValueError(f"La fonctionnalité {identifiant} est déjà estimée.")
+        self.estimations[identifiant] = estimation
