@@ -23,6 +23,16 @@ python3 -m planning_poker exemples/backlog.json
 Sous Windows, utilisez `py -3` à la place de `python3` si nécessaire.
 Le chemin du backlog est facultatif : sans lui, il est demandé au moment de créer la partie.
 
+### Interface graphique
+
+```sh
+python3 -m planning_poker --gui
+```
+
+Elle utilise Tkinter, fourni avec Python sous Windows et macOS. Sous Linux, installez
+le paquet `python3-tk` si nécessaire (`sudo apt install python3-tk`). Les règles, la
+sauvegarde café, la reprise et l'export sont les mêmes qu'en mode terminal.
+
 ## Tests
 
 Depuis la racine du dépôt :
@@ -144,7 +154,8 @@ En local, si Doxygen est installé : `doxygen Doxyfile`, puis ouvrir `docs/html/
 ```text
 planning_poker/
   __main__.py       point d'entrée
-  console.py        menu, saisies et affichages
+  console.py        menu, saisies et affichages en terminal
+  gui.py            interface graphique Tkinter (--gui)
   partie.py         configuration, backlog, partie et estimations validées
   backlog.py        lecture et validation du backlog JSON
   moteur_regles.py  cartes et règles de validation d'un tour
@@ -154,7 +165,7 @@ exemples/           backlog, sauvegarde café et export final
 rendus/             documents R0, R1 et R2
 ```
 
-Seul `console.py` lit le clavier et affiche. Les autres modules sont utilisables sans
+Seuls `console.py` et `gui.py` gèrent l'interface. Les autres modules sont utilisables sans
 terminal, notamment dans les tests.
 
 ## Choix et limites

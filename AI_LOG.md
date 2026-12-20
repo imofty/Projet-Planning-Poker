@@ -48,3 +48,9 @@ L'IA générative a servi ponctuellement d'aide à la création des tableaux, à
 - **Résultat** : à compléter par le binôme.
 - **Vérifié** : à compléter (runs verts dans l'onglet Actions).
 - **Changé ou rejeté** : à compléter.
+
+### Interface graphique (bonus)
+- **Demande** : générer une interface graphique Tkinter (`gui.py`, option `--gui`) réutilisant le moteur de règles et la persistance.
+- **Résultat** : à compléter par le binôme.
+- **Vérifié** : à compléter (partie complète avec l'interface).
+- **Changé ou rejeté** : à compléter. La user story correspondante reste à ajouter au backlog par le binôme.

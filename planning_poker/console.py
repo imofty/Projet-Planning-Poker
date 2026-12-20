@@ -210,8 +210,19 @@ def main() -> int:
         description="CAPI - partie locale de Planning Poker."
     )
     parser.add_argument("backlog", nargs="?", help="Chemin du backlog JSON.")
+    parser.add_argument("--gui", action="store_true",
+                        help="Ouvrir l'interface graphique au lieu du terminal.")
     arguments = parser.parse_args()
     chemin_backlog = arguments.backlog
+
+    if arguments.gui:
+        try:
+            from .gui import lancer
+        except ImportError:
+            print("Tkinter n'est pas disponible : installez-le (paquet python3-tk sous Linux) "
+                  "ou lancez la version terminal sans --gui.")
+            return 1
+        return lancer(chemin_backlog)
 
     try:
         while True:
