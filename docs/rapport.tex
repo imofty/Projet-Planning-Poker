@@ -46,7 +46,18 @@
 % captures de l'interface ; ce qui manque, ce qui est fragile,
 % ce que vous amélioreriez.
 
-\arediger{présentation de l'application et bilan}
+Notre application permet à plusieurs joueurs d'estimer ensemble la difficulté des fonctionnalités d'un projet en utilisant le principe du Planning Poker.
+On a ajouté l'interface parce que ça facilite l'utilisation du jeu et la configuration des parties.
+Le plus dur pour nous a été la gestion des règles de validation, parce que leur comportement change selon le tour de vote.
+Le point le plus fragile aujourd'hui, c'est la gestion des cartes spéciales et de la reprise des parties.
+Avec plus de temps, on aurait d'abord complété les tests, parce que certains cas particuliers ne sont pas encore couverts.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\textwidth]{captures/vote.png}\hfill
+  \includegraphics[width=0.48\textwidth]{captures/revelation.png}
+  \caption{Interface graphique : choix d'une carte, puis révélation des votes}
+\end{figure}
 
 % Exemple d'insertion d'une capture (fichier à placer dans docs/captures/) :
 % \begin{figure}[h]
@@ -61,7 +72,12 @@
 % priorisation MoSCoW. Ce que le planning poker de S1 vous a appris
 % (s'appuyer sur le PV, annexe~\ref{annexe:pv}).
 
-\arediger{CU-01, user stories, priorisation, enseignements du planning poker}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Du CU-01 aux user stories} : découpage des étapes du CU-01 en fonctionnalités indépendantes.
+  \item \textbf{Réécriture d'US-04 et US-06} : clarification de la configuration, du chargement du backlog, de la sauvegarde et de la reprise.
+  \item \textbf{Priorisation} : toutes les US correspondent aux fonctionnalités obligatoires du sujet.
+  \item \textbf{Planning poker (S1)} : deux tours de vote en moyenne pour parvenir à un accord sur les estimations (annexe~\ref{annexe:pv}).
+\end{itemize}
 
 % ---------------------------------------------------------------------------
 \section{Conception et choix techniques}
