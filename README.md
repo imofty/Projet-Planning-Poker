@@ -1,23 +1,16 @@
 # Projet CAPI - Planning Poker
 
+[![CI](https://github.com/imofty/Projet-Planning-Poker/actions/workflows/ci.yml/badge.svg)](https://github.com/imofty/Projet-Planning-Poker/actions/workflows/ci.yml)
+[![Documentation](https://github.com/imofty/Projet-Planning-Poker/actions/workflows/documentation.yml/badge.svg)](https://github.com/imofty/Projet-Planning-Poker/actions/workflows/documentation.yml)
+
 Binôme **B3-5**, membres **A** et **B**.
 
-## Version actuelle - US-04
+Application de Planning Poker en terminal : les joueurs estiment un backlog JSON
+à tour de rôle sur le même appareil, avec la règle stricte ou la majorité absolue.
+Les estimations sont exportées en JSON, et une pause café sauvegarde la partie
+pour la reprendre plus tard.
 
-Le programme fonctionne dans un terminal. Il permet de :
-
-- saisir le nombre de joueurs et leurs pseudos ;
-- choisir la règle stricte ou la majorité absolue ;
-- charger un backlog JSON ;
-- afficher la première fonctionnalité à estimer.
-
-Il faut au moins un joueur. Les pseudos doivent être non vides et différents :
-`Alice` et `alice` sont considérés comme le même pseudo.
-
-Pour l'instant, la règle choisie est conservée dans la configuration.
-Le vote, le calcul des estimations, l'export et la sauvegarde/reprise restent à développer.
-
-## Lancement
+## Installation et lancement
 
 Prérequis : **Python 3.10 ou plus récent**. Aucune dépendance à installer.
 
@@ -28,17 +21,19 @@ python3 -m planning_poker exemples/backlog.json
 ```
 
 Sous Windows, utilisez `py -3` à la place de `python3` si nécessaire.
-Depuis la racine du dépôt, on peut aussi lancer `python3 -m planning_poker`
-et saisir le chemin du fichier pendant la configuration.
+Le chemin du backlog est facultatif : sans lui, il est demandé au moment de créer la partie.
 
-Exemple de saisies : `2`, `A`, `B`, `1` (une valeur par ligne).
-L'application affiche ensuite le projet « Bibliothèque en ligne » et
-`F1 : Rechercher un livre par titre`.
+### Interface graphique
 
-Si le fichier est absent, illisible, invalide ou vide, un message explique
-l'erreur et un nouveau chemin est demandé. `Ctrl+C` annule la configuration.
+```sh
+python3 -m planning_poker --gui
+```
 
-## Vérification
+Elle utilise Tkinter, fourni avec Python sous Windows et macOS. Sous Linux, installez
+le paquet `python3-tk` si nécessaire (`sudo apt install python3-tk`). Les règles, la
+sauvegarde café, la reprise et l'export sont les mêmes qu'en mode terminal.
+
+## Tests
 
 Depuis la racine du dépôt :
 
@@ -46,14 +41,50 @@ Depuis la racine du dépôt :
 python3 -m unittest discover -s tests -v
 ```
 
-Les tests vérifient la configuration des joueurs et le chargement du JSON.
-Ils couvrent notamment les pseudos en double, un fichier absent, un JSON incorrect
-et un backlog vide. Les trois critères de R1 concernent les règles de vote :
-ils seront implémentés en séance 2.
+## Déroulement d'une partie
 
-## Format du backlog
+1. Menu principal : `1` nouvelle partie, `2` reprendre une partie sauvegardée, `3` quitter.
+2. Nouvelle partie : nombre de joueurs, pseudos (non vides, distincts sans tenir compte
+   des majuscules), règle de validation, puis backlog JSON. Un fichier absent, illisible,
+   invalide ou vide est signalé et un autre chemin est demandé.
+3. Pour chaque fonctionnalité, chaque joueur vote à son tour. Un écran de transition
+   demande aux autres joueurs de détourner les yeux ; la carte tapée n'est pas affichée
+   (saisie masquée dans un terminal) et l'écran est effacé avant le joueur suivant.
+4. Les cartes sont révélées ensemble. Si la fonctionnalité n'est pas validée, les auteurs
+   du vote le plus bas et du plus haut sont désignés pour la discussion, puis un nouveau
+   tour commence.
+5. Quand tout le backlog est estimé, les résultats sont exportés dans `resultats/`.
 
-Le fichier doit être un JSON en UTF-8. Exemple :
+`Ctrl+C` interrompt le programme sans sauvegarder.
+
+### Cartes
+
+`0`, `1/2`, `1`, `2`, `3`, `5`, `8`, `13`, `20`, `40`, `100`, `?`, `café`.
+La demi-carte se saisit `1/2`, `0.5` ou `0,5` ; la carte café `café`, `cafe` ou `c`.
+
+### Règles implémentées
+
+Le choix se fait dans le menu de configuration (`1` ou `2`).
+
+| Règle | Premier tour | Tours suivants |
+|---|---|---|
+| Stricte (`strict`) | Unanimité | Unanimité |
+| Majorité absolue (`majorite_absolue`) | Unanimité | Une valeur choisie par strictement plus de la moitié des joueurs |
+
+- Une égalité ne valide pas la fonctionnalité.
+- Une carte `?` empêche la validation : discussion puis nouveau tour.
+- Si **tous** les joueurs jouent `café`, la partie est sauvegardée dans `sauvegardes/`
+  et l'application revient au menu.
+- Une carte `café` jouée par une partie seulement des joueurs empêche la validation,
+  comme `?`.
+
+## Format des fichiers JSON
+
+Tous les fichiers sont en UTF-8. Des exemples complets sont dans `exemples/`.
+Les fichiers créés par l'application ne remplacent jamais un fichier existant :
+leur nom contient le projet, la date et l'heure.
+
+### Backlog (`exemples/backlog.json`)
 
 ```json
 {
@@ -65,33 +96,78 @@ Le fichier doit être un JSON en UTF-8. Exemple :
 }
 ```
 
-- La racine est un objet avec `projet`, texte non vide, et `fonctionnalites`,
-  liste non vide.
-- Chaque fonctionnalité possède un `id` et un `titre`, tous deux des textes
-  non vides. Les identifiants sont uniques après retrait des espaces de bord.
-- L'ordre du fichier détermine l'ordre des fonctionnalités à estimer.
-- Les champs supplémentaires sont ignorés lors du chargement.
-- Un marqueur BOM en début de fichier est accepté.
-- Ce format décrit un backlog initial ; il ne constitue pas encore un format
-  de sauvegarde ou d'export de partie.
+- `projet` : texte non vide ; `fonctionnalites` : liste non vide.
+- Chaque fonctionnalité possède un `id` et un `titre` non vides ; les identifiants sont
+  uniques après retrait des espaces de bord.
+- L'ordre du fichier détermine l'ordre d'estimation. Les champs supplémentaires sont
+  ignorés. Un marqueur BOM est accepté.
 
-Un exemple complet est disponible dans `exemples/backlog.json`.
+### Sauvegarde café (`exemples/sauvegarde.json`)
+
+Reprend les champs du backlog et ajoute la configuration et l'avancement :
+
+```json
+{
+  "format": "planning-poker-sauvegarde",
+  "version": 1,
+  "date_sauvegarde": "2026-12-20T21:00:00",
+  "projet": "Bibliothèque en ligne",
+  "regle": "majorite_absolue",
+  "joueurs": ["A", "B"],
+  "fonctionnalites": [ { "id": "F1", "titre": "..." } ],
+  "estimations": { "F1": 5 }
+}
+```
+
+`estimations` associe l'identifiant d'une fonctionnalité déjà validée à sa valeur.
+À la reprise, la partie continue à la première fonctionnalité sans estimation.
+Une sauvegarde incohérente (règle inconnue, pseudos en double, estimation hors cartes
+ou pour une fonctionnalité absente) est refusée avec un message.
+
+### Export final (`exemples/export.json`)
+
+```json
+{
+  "format": "planning-poker-resultats",
+  "version": 1,
+  "date_export": "2026-12-20T21:00:00",
+  "projet": "Bibliothèque en ligne",
+  "regle": "strict",
+  "joueurs": ["A", "B"],
+  "fonctionnalites": [
+    { "id": "F1", "titre": "...", "estimation": 5, "carte": "5" },
+    { "id": "F3", "titre": "...", "estimation": 0.5, "carte": "1/2" }
+  ]
+}
+```
+
+## Documentation générée
+
+La documentation Doxygen est générée par le workflow **Documentation** à chaque push.
+Elle se télécharge dans l'onglet **Actions** du dépôt : ouvrir le dernier run du workflow
+**Documentation**, puis l'artifact `documentation-doxygen` (ouvrir `index.html`).
+
+En local, si Doxygen est installé : `doxygen Doxyfile`, puis ouvrir `docs/html/index.html`.
 
 ## Repères dans le code
 
 ```text
 planning_poker/
-  __main__.py    point d'entrée
-  console.py     saisies et affichages
-  partie.py      données de configuration, backlog et partie
-  backlog.py     lecture et validation du JSON
-tests/          vérifications d'US-04
-exemples/       backlog JSON
-rendus/         documents R0 et R1
+  __main__.py       point d'entrée
+  console.py        menu, saisies et affichages en terminal
+  gui.py            interface graphique Tkinter (--gui)
+  partie.py         configuration, backlog, partie et estimations validées
+  backlog.py        lecture et validation du backlog JSON
+  moteur_regles.py  cartes et règles de validation d'un tour
+  persistance.py    sauvegarde café, reprise et export JSON
+tests/              tests unitaires
+exemples/           backlog, sauvegarde café et export final
+rendus/             documents R0, R1 et R2
 ```
 
-Les saisies et les affichages sont dans `console.py`. Les autres modules peuvent
-être utilisés sans lancer le terminal, notamment dans les tests.
+Seuls `console.py` et `gui.py` gèrent l'interface. Les autres modules sont utilisables sans
+terminal, notamment dans les tests.
 
-Le déroulement du programme et les notions utiles sont expliqués dans
-[`docs/prise-en-main.md`](docs/prise-en-main.md).
+## Choix et limites
+
+_À rédiger par le binôme (5 à 10 lignes)._

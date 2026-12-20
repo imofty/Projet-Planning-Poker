@@ -1,0 +1,174 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+% Placeholder visible dans le PDF : à supprimer au fil de la rédaction.
+\newcommand{\arediger}[1]{\textcolor{red}{\textit{[À rédiger : #1]}}}
+
+\newcommand{\depot}{https://github.com/imofty/Projet-Planning-Poker}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\Large Université Lumière Lyon 2 -- Master 1 Informatique\par}
+  \vspace{0.5cm}
+  {\large Conception agile de projets informatiques (CAPI)\par}
+  \vspace{2.5cm}
+  {\huge\bfseries Projet Planning Poker\par}
+  \vspace{0.5cm}
+  {\Large Rapport final\par}
+  \vspace{2.5cm}
+  {\large Binôme \textbf{B3-5} -- membres \textbf{A} et \textbf{B}\par}
+  \vspace{0.5cm}
+  {\normalsize Dépôt : \url{\depot}\par}
+  \vfill
+  {\large Décembre 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------------------
+\section{Présentation et bilan}
+% Consigne (1 page) : ce que fait l'application, obligatoire / bonus,
+% captures de l'interface ; ce qui manque, ce qui est fragile,
+% ce que vous amélioreriez.
+
+Notre application permet à plusieurs joueurs d'estimer ensemble la difficulté des fonctionnalités d'un projet en utilisant le principe du Planning Poker.
+On a ajouté l'interface parce que ça facilite l'utilisation du jeu et la configuration des parties.
+Le plus dur pour nous a été la gestion des règles de validation, parce que leur comportement change selon le tour de vote.
+Le point le plus fragile aujourd'hui, c'est la gestion des cartes spéciales et de la reprise des parties.
+Avec plus de temps, on aurait d'abord complété les tests, parce que certains cas particuliers ne sont pas encore couverts.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\textwidth]{captures/vote.png}\hfill
+  \includegraphics[width=0.48\textwidth]{captures/revelation.png}
+  \caption{Interface graphique : choix d'une carte, puis révélation des votes}
+\end{figure}
+
+% Exemple d'insertion d'une capture (fichier à placer dans docs/captures/) :
+% \begin{figure}[h]
+%   \centering
+%   \includegraphics[width=0.8\textwidth]{captures/vote.png}
+%   \caption{Tour de vote en mode local}
+% \end{figure}
+
+% ---------------------------------------------------------------------------
+\section{Du besoin au backlog}
+% Consigne (1 page) : CU-01, passage aux user stories (US-01 à US-06),
+% priorisation MoSCoW. Ce que le planning poker de S1 vous a appris
+% (s'appuyer sur le PV, annexe~\ref{annexe:pv}).
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Du CU-01 aux user stories} : découpage des étapes du CU-01 en fonctionnalités indépendantes.
+  \item \textbf{Réécriture d'US-04 et US-06} : clarification de la configuration, du chargement du backlog, de la sauvegarde et de la reprise.
+  \item \textbf{Priorisation} : toutes les US correspondent aux fonctionnalités obligatoires du sujet.
+  \item \textbf{Planning poker (S1)} : deux tours de vote en moyenne pour parvenir à un accord sur les estimations (annexe~\ref{annexe:pv}).
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Conception et choix techniques}
+% Consigne (1 à 2 pages) : langage et organisation du code (ADR-01),
+% représentation des règles de validation, décisions de la table (ADR-02,
+% annexe~\ref{annexe:table}), format JSON. Un diagramme choisi par vous
+% (pas de diagramme généré automatiquement de tout le code).
+
+\arediger{ADR-01, ADR-02, représentation des règles, formats JSON, diagramme}
+
+% ---------------------------------------------------------------------------
+\section{Tests et intégration continue}
+% Consigne (1 à 2 pages) : démarche tests d'abord (commit rouge,
+% annexe~\ref{annexe:liens}), correspondance table / CA / tests, chaque étape
+% du pipeline expliquée avec vos mots, génération de documentation, un exemple
+% réel de ce que la CI a détecté (avec lien du run).
+
+\arediger{démarche TDD, correspondance table--CA--tests, pipeline, documentation, exemple de détection}
+
+% ---------------------------------------------------------------------------
+\section{Méthode, équipe et IA}
+% Consigne (1 à 2 pages) : sprints, tableau, vélocité, pair programming,
+% rétrospectives et actions menées. Usage de l'IA : tâches, outils, ce qui a
+% marché, au moins deux exemples précis tirés de AI_LOG.md où vous avez corrigé
+% ou rejeté une proposition, ce que vous feriez différemment.
+
+\arediger{sprints, pair programming, rétrospectives, usage de l'IA avec deux exemples d'AI\_LOG}
+
+% ===========================================================================
+\newpage
+\appendix
+
+\section{Table de décision (R2)}
+\label{annexe:table}
+
+Reprise de \texttt{rendus/R2.md}.
+
+\begin{center}
+\begin{tabular}{@{}rlclllc@{}}
+\toprule
+\# & Règle & Tour & Votes & Résultat attendu & Valeur & CA lié \\
+\midrule
+1 & Stricte & 1 & 5, 5, 5 & Validé & 5 & CA-06.1 \\
+2 & Stricte & 1 & 5, 5, 8 & Revote & -- & CA-06.2 \\
+3 & Stricte & 2 & 5, 5, 5 & Validé & 5 & CA-06.3 \\
+4 & Stricte & 2 & 5, 5, 8 & Revote & -- & CA-06.4 \\
+5 & Majorité absolue & 1 & 5, 5, 5 & Validé & 5 & CA-07.1 \\
+6 & Majorité absolue & 1 & 5, 5, 8 & Revote & -- & CA-07.2 \\
+7 & Majorité absolue & 2 & 5, 5, 8 & Validé & 5 & CA-07.3 \\
+8 & Majorité absolue & 2 & 5, 5, 8, 8 & Revote (égalité) & -- & CA-07.4 \\
+9 & Majorité absolue & 2 & 5, 5, 8, ? & Revote (?) & -- & CA-07.5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Extraits du PV de planning poker (R1)}
+\label{annexe:pv}
+
+Reprise de \texttt{rendus/R1.md}. Référence : US-04 = 3 points.
+
+\begin{center}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+US & Titre & Tour 1 (A / B) & Tour 2 (A / B) & Estimation \\
+\midrule
+US-01 & Appliquer la règle stricte & 2 / 3 & 2 / 2 & 2 \\
+US-02 & Majorité absolue dès le 2\textsuperscript{e} tour & 3 / 5 & 5 / 5 & 5 \\
+US-03 & Unanimité au premier tour & 2 / 3 & 3 / 3 & 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Backlog estimé : US-01 = 2, US-02 = 5, US-03 = 3, US-04 = 3, US-05 = 5, US-06 = 8.
+
+\section{Liens Git et intégration continue}
+\label{annexe:liens}
+
+\begin{itemize}[leftmargin=*]
+  \item Commit rouge (tests avant implémentation) :
+        \url{\depot/commit/c9c4d93}
+  \item Run CI rouge :
+        \url{\depot/actions/runs/45057127618}
+  \item Run CI vert :
+        \url{\depot/actions/runs/45058586058}
+  \item PR \#1 (US-04, configuration et backlog) :
+        \url{\depot/pull/1}
+  \item PR \#2 (US-01 à US-03, moteur de règles et CI) :
+        \url{\depot/pull/2}
+  \item PR \#3 (documentation Doxygen) :
+        \url{\depot/pull/3}
+  \item Workflows : \url{\depot/actions}
+\end{itemize}
+
+\end{document}

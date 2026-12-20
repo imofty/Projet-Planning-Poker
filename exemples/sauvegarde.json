@@ -1,0 +1,28 @@
+{
+  "format": "planning-poker-sauvegarde",
+  "version": 1,
+  "date_sauvegarde": "2026-12-20T21:00:00",
+  "projet": "Bibliothèque en ligne",
+  "regle": "strict",
+  "joueurs": [
+    "A",
+    "B"
+  ],
+  "fonctionnalites": [
+    {
+      "id": "F1",
+      "titre": "Rechercher un livre par titre"
+    },
+    {
+      "id": "F2",
+      "titre": "Emprunter un livre disponible"
+    },
+    {
+      "id": "F3",
+      "titre": "Recevoir un rappel avant la date de retour"
+    }
+  ],
+  "estimations": {
+    "F1": 5
+  }
+}
