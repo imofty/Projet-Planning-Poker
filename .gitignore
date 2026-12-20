@@ -5,3 +5,9 @@ __pycache__/
 docs/html/
 sauvegardes/
 resultats/
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
