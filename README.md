@@ -170,4 +170,16 @@ terminal, notamment dans les tests.
 
 ## Choix et limites
 
-_À rédiger par le binôme (5 à 10 lignes)._
+Nous avons choisi Python pour développer une application simple à installer et à utiliser, sans dépendances externes supplémentaires.
+
+Le code est organisé en plusieurs modules afin de séparer les règles métier, les interfaces et la gestion des fichiers.
+
+Nous avons conservé deux interfaces : un mode terminal et une interface graphique avec Tkinter.
+
+Les données sont stockées au format JSON pour faciliter leur lecture, leur sauvegarde et leur échange.
+
+Le moteur de règles est séparé des interfaces, ce qui facilite les tests et la maintenance.
+
+L'application fonctionne sur un seul appareil : le vote distant entre plusieurs appareils n'est pas implémenté.
+
+La gestion des discussions repose sur les joueurs eux-mêmes ; aucun système de discussion intégré n'est proposé.
